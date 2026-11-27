@@ -71,25 +71,65 @@ html, body {
 
 /* ── Sidebar Header ────────────────────────────────────────────── */
 #sidebar-header {
-  padding: 20px 20px 16px;
+  padding: 16px 18px;
   border-bottom: 1px solid var(--border);
   background: var(--surface);
   flex-shrink: 0;
 }
 
+.brand-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+.brand-logo {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+  border-radius: 10px;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(37, 99, 235, 0.14);
+}
+
+.brand-text {
+  min-width: 0;
+  flex: 1;
+}
+
 #logo {
-  font-size: 22px;
-  font-weight: 700;
+  font-size: 20px;
+  font-weight: 800;
   color: var(--accent);
   letter-spacing: -0.5px;
-  line-height: 1;
+  line-height: 1.05;
 }
 
 #logo-sub {
   font-size: 11px;
   color: var(--text-secondary);
-  margin-top: 4px;
-  letter-spacing: 0.3px;
+  margin-top: 2px;
+  letter-spacing: 0.2px;
+}
+
+.brand-a11y-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 9px;
+  background: rgba(37, 99, 235, 0.1);
+  color: #1d4ed8;
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.ui-icon {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
 }
 
 /* ── Search Section ────────────────────────────────────────────── */
@@ -339,6 +379,9 @@ html, body {
 }
 
 .rota-dica-acessibilidade {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   padding: 8px 10px;
   background: var(--green-light);
   border-radius: var(--radius-sm);
@@ -409,10 +452,15 @@ html, body {
 }
 
 .placeholder-icone {
-  font-size: 32px;
-  display: block;
-  margin-bottom: 8px;
-  opacity: 0.85;
+  width: 52px;
+  height: 52px;
+  margin: 0 auto 10px;
+  border-radius: 14px;
+  background: var(--accent-light);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .painel-info-placeholder h4 {
@@ -457,7 +505,12 @@ html, body {
 }
 
 .cartao-ponto-icone {
-  font-size: 20px;
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
@@ -552,6 +605,22 @@ html, body {
 
 #painel-filtros label:hover { color: var(--accent); }
 
+.filtro-icone {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  flex-shrink: 0;
+}
+
+.filtro-icone.cor-azul { background: rgba(2, 132, 199, 0.12); color: #0284c7; }
+.filtro-icone.cor-ambar { background: rgba(245, 158, 11, 0.14); color: #d97706; }
+.filtro-icone.cor-verde { background: rgba(34, 197, 94, 0.14); color: #16a34a; }
+.filtro-icone.cor-cinza { background: rgba(100, 116, 139, 0.12); color: #475569; }
+.filtro-icone.cor-indigo { background: rgba(37, 99, 235, 0.12); color: #2563eb; }
+
 #painel-filtros input[type="checkbox"] {
   width: 16px;
   height: 16px;
@@ -611,6 +680,55 @@ html, body {
   overflow: hidden;
   background: #e2e8f0;
   perspective: 1300px;
+}
+
+/* ── Selo de Acessibilidade Flutuante no Mapa ──────────────────── */
+#selo-acessibilidade-mapa {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  z-index: 12;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 10px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(37, 99, 235, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  pointer-events: none;
+}
+
+.selo-a11y-icone {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #1d4ed8;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 2px 6px rgba(29, 78, 216, 0.35);
+}
+
+.selo-a11y-texto {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+}
+
+.selo-a11y-texto strong {
+  font-size: 12px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.selo-a11y-texto span {
+  font-size: 10.5px;
+  color: var(--text-secondary);
 }
 
 /* ── Viewport & Layer ───────────────────────────────────────────── */
@@ -721,8 +839,8 @@ html, body {
 }
 
 #grafo-svg .ponto-elemento:hover .pin-circulo {
-  r: 12.5;
-  stroke-width: 2.8px;
+  r: 15.5;
+  stroke-width: 3px;
   stroke: #ffffff;
 }
 
@@ -742,9 +860,9 @@ html, body {
 }
 
 #grafo-svg .ponto-elemento.item-selecionado .pin-circulo {
-  r: 13.5;
+  r: 16.5;
   stroke: #1d4ed8;
-  stroke-width: 3.2px;
+  stroke-width: 3.4px;
   filter: url(#brilho-selecionado);
 }
 

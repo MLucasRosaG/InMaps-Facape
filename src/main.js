@@ -17,6 +17,7 @@ import {
 } from './js/map/graphRenderer.js'
 import { construirGrafo, calcularRota, encontrarNoMaisProximo } from './js/routing/pathfinder.js'
 import { inicializarBusca } from './js/search/searchEngine.js'
+import { svgHtml } from './js/ui/icons.js'
 
 // ── 1. Injetar Estrutura HTML da Aplicação ───────────────────────────
 document.querySelector('#app').innerHTML = `
@@ -26,8 +27,19 @@ document.querySelector('#app').innerHTML = `
   <aside id="sidebar">
 
     <div id="sidebar-header">
-      <div id="logo">InMaps</div>
-      <div id="logo-sub">FACAPE · Mapa de Acessibilidade do Campus</div>
+      <div class="brand-row">
+        <img src="${import.meta.env.BASE_URL}images/Icon_InMaps.png"
+             alt="Logo InMaps"
+             class="brand-logo" />
+        <div class="brand-text">
+          <div id="logo">InMaps</div>
+          <div id="logo-sub">FACAPE · Navegação do Campus</div>
+        </div>
+        <span class="brand-a11y-badge" title="Mapa focado em acessibilidade">
+          ${svgHtml('acessibilidade', 15)}
+          <span>Acessível</span>
+        </span>
+      </div>
     </div>
 
     <!-- BUSCA RÁPIDA -->
@@ -43,7 +55,7 @@ document.querySelector('#app').innerHTML = `
     <div id="painel-info">
       <div id="painel-info-conteudo">
         <div class="painel-info-placeholder">
-          <span class="placeholder-icone">🗺️</span>
+          <span class="placeholder-icone">${svgHtml('mapa', 28)}</span>
           <h4>Selecione um ponto de partida</h4>
           <p>Clique em qualquer local no mapa ou use a busca acima para ver detalhes e traçar sua rota acessível.</p>
         </div>
@@ -53,20 +65,24 @@ document.querySelector('#app').innerHTML = `
     <!-- FILTROS DE CAMADAS -->
     <div id="painel-filtros">
       <h3>Camadas Visíveis</h3>
-      <label><input type="checkbox" id="filtro-pontos"  checked> 📍 Pontos de Interesse</label>
-      <label><input type="checkbox" id="filtro-tateis"  checked> ♿ Piso Tátil (com setas)</label>
-      <label><input type="checkbox" id="filtro-rampas"  checked> 🟢 Rampas de Acesso</label>
-      <label><input type="checkbox" id="filtro-ruas"    checked> 🛣️ Vias / Ruas</label>
-      <label><input type="checkbox" id="filtro-arestas" checked> 🚶 Caminhos Gerais</label>
-      <label><input type="checkbox" id="filtro-blocos"> 🏢 Blocos do Campus</label>
+      <label><input type="checkbox" id="filtro-pontos"  checked> <span class="filtro-icone cor-azul">${svgHtml('pin', 15)}</span> Pontos de Interesse</label>
+      <label><input type="checkbox" id="filtro-tateis"  checked> <span class="filtro-icone cor-ambar">${svgHtml('pisoTatil', 15)}</span> Piso Tátil (com setas)</label>
+      <label><input type="checkbox" id="filtro-rampas"  checked> <span class="filtro-icone cor-verde">${svgHtml('rampa', 15)}</span> Rampas de Acesso</label>
+      <label><input type="checkbox" id="filtro-ruas"    checked> <span class="filtro-icone cor-cinza">${svgHtml('rua', 15)}</span> Vias / Ruas</label>
+      <label><input type="checkbox" id="filtro-arestas" checked> <span class="filtro-icone cor-cinza">${svgHtml('caminho', 15)}</span> Caminhos Gerais</label>
+      <label><input type="checkbox" id="filtro-blocos">          <span class="filtro-icone cor-indigo">${svgHtml('bloco', 15)}</span> Blocos do Campus</label>
     </div>
 
     <!-- LEGENDA DO MAPA -->
     <div id="legenda">
       <h3>Legenda</h3>
       <div class="legenda-item">
-        <span class="legenda-pin" style="background:#0284c7">🚻</span>
+        <span class="legenda-pin" style="background:#0284c7">${svgHtml('pin', 12)}</span>
         Pontos de Interesse
+      </div>
+      <div class="legenda-item">
+        <span class="legenda-pin" style="background:#1d4ed8;outline:2px dashed #22c55e;outline-offset:1px">${svgHtml('acessibilidade', 12)}</span>
+        Local Adaptado / Acessível
       </div>
       <div class="legenda-item">
         <span class="legenda-cor" style="background:#f59e0b;height:4px"></span>
@@ -87,6 +103,15 @@ document.querySelector('#app').innerHTML = `
   <!-- ÁREA DO MAPA (PAINEL DIREITO) -->
   <main id="mapa-area">
     <div id="mapa-container">
+
+      <!-- SELO DE ACESSIBILIDADE NO MAPA -->
+      <div id="selo-acessibilidade-mapa" aria-label="Mapa de Acessibilidade do Campus">
+        <span class="selo-a11y-icone">${svgHtml('acessibilidade', 16)}</span>
+        <div class="selo-a11y-texto">
+          <strong>Mapa Acessível</strong>
+          <span>Prioriza piso tátil e rampas</span>
+        </div>
+      </div>
 
       <!-- CONTROLES DE ZOOM ESTILO MAPS -->
       <div id="mapa-controles">
@@ -203,10 +228,10 @@ async function iniciarApp() {
 
     return `
       <option value="">Selecione para onde deseja ir...</option>
-      <optgroup label="📍 Pontos de Interesse & Serviços">
+      <optgroup label="Pontos de Interesse & Serviços">
         ${grupoPontos}
       </optgroup>
-      <optgroup label="🏢 Blocos Acadêmicos">
+      <optgroup label="Blocos Acadêmicos">
         ${grupoBlocos}
       </optgroup>
     `
@@ -243,41 +268,44 @@ async function iniciarApp() {
     const titulo = item.nome || item.id
     const descricao = item.descricao || item.observacao || ''
     let tag = ''
-    let icone = '📍'
+    let iconeNome = 'pin'
+    let iconeCor = '#0284c7'
 
     if (categoria === 'bloco') {
-      icone = '🏢'
-      tag = '<span class="info-badge bloco">🏢 Bloco do Campus</span>'
-      if (item.acessivel) tag += ' <span class="info-badge acessivel">♿ Acessível</span>'
+      iconeNome = 'bloco'
+      iconeCor = '#2563eb'
+      tag = `<span class="info-badge bloco">${svgHtml('bloco', 13)} Bloco do Campus</span>`
+      if (item.acessivel) tag += ` <span class="info-badge acessivel">${svgHtml('acessibilidade', 13)} Acessível</span>`
     } else if (categoria === 'ponto') {
       const tipo = item.tipo || 'Ponto de Interesse'
-      icone = (item.nome || '').toLowerCase().includes('acessivel') || (item.nome || '').toLowerCase().includes('acessível')
-        ? '♿'
-        : tipo === 'banheiro' ? '🚻'
-        : tipo === 'laboratorio' ? '💻'
-        : tipo === 'auditorio' ? '📢'
-        : tipo === 'entrada' ? '🚪'
-        : '📍'
-      tag = `<span class="info-badge ponto">📍 ${tipo.charAt(0).toUpperCase() + tipo.slice(1)}</span>`
-      if ((item.nome || '').toLowerCase().includes('acessivel') || (item.nome || '').toLowerCase().includes('acessível')) {
-        tag += ' <span class="info-badge acessivel">♿ Adaptado</span>'
+      const ehAcessivel = (item.nome || '').toLowerCase().includes('acessivel') || (item.nome || '').toLowerCase().includes('acessível')
+      iconeNome = ehAcessivel
+        ? 'acessibilidade'
+        : ['banheiro', 'laboratorio', 'auditorio', 'entrada', 'coordenacao', 'administrativo', 'servico', 'apoio', 'sala'].includes(tipo)
+        ? tipo
+        : 'pin'
+      iconeCor = ehAcessivel ? '#1d4ed8' : tipo === 'laboratorio' ? '#7c3aed' : tipo === 'entrada' ? '#16a34a' : '#0284c7'
+      tag = `<span class="info-badge ponto">${svgHtml(iconeNome, 13)} ${tipo.charAt(0).toUpperCase() + tipo.slice(1)}</span>`
+      if (ehAcessivel) {
+        tag += ` <span class="info-badge acessivel">${svgHtml('acessibilidade', 13)} Adaptado</span>`
       }
     } else if (categoria === 'rampa') {
-      icone = '🟢'
-      tag = '<span class="info-badge rampa">🟢 Rampa de Acesso</span>'
+      iconeNome = 'rampa'
+      iconeCor = '#16a34a'
+      tag = `<span class="info-badge rampa">${svgHtml('rampa', 13)} Rampa de Acesso</span>`
     }
 
     const html = `
       <div class="cartao-ponto">
         <div class="cartao-ponto-header">
           <div class="cartao-ponto-titulo-box">
-            <span class="cartao-ponto-icone">${icone}</span>
+            <span class="cartao-ponto-icone" style="background:${iconeCor}18;color:${iconeCor}">${svgHtml(iconeNome, 20)}</span>
             <div class="cartao-ponto-textos">
               <span class="ponto-subtitulo">Ponto de Partida</span>
               <h4>${titulo}</h4>
             </div>
           </div>
-          <button id="btn-fechar-detalhe" class="btn-fechar-card" aria-label="Fechar detalhes" title="Fechar">✕</button>
+          <button id="btn-fechar-detalhe" class="btn-fechar-card" aria-label="Fechar detalhes" title="Fechar">${svgHtml('fechar', 14)}</button>
         </div>
 
         <div class="info-tags">${tag}</div>
@@ -287,7 +315,7 @@ async function iniciarApp() {
         <!-- ESCOLHA DO DESTINO -->
         <div class="secao-definir-destino">
           <label for="select-destino">
-            <span class="icone-destino">🏁</span> Para onde deseja ir?
+            <span class="icone-destino">${svgHtml('destino', 14)}</span> Para onde deseja ir?
           </label>
           <div class="select-wrapper">
             <select id="select-destino">
@@ -300,7 +328,7 @@ async function iniciarApp() {
             <div class="rota-resumo-card">
               <div class="rota-resumo-header">
                 <h4>Trajeto Encontrado</h4>
-                <span class="badge-acessivel">♿ Rota Acessível</span>
+                <span class="badge-acessivel">${svgHtml('acessibilidade', 13)} Rota Acessível</span>
               </div>
               <div class="rota-metricas">
                 <div class="metrica-item">
@@ -313,10 +341,10 @@ async function iniciarApp() {
                 </div>
               </div>
               <div class="rota-dica-acessibilidade">
-                ✓ Trajeto prioriza piso tátil e rampas acessíveis.
+                ${svgHtml('check', 14)} <span>Trajeto prioriza piso tátil e rampas acessíveis.</span>
               </div>
               <button id="btn-limpar-rota-ativa" type="button" class="btn-limpar-rota">
-                ✕ Limpar rota
+                ${svgHtml('fechar', 13)} Limpar rota
               </button>
             </div>
           </div>
@@ -415,7 +443,7 @@ async function iniciarApp() {
     }
     painelInfoConteudo.innerHTML = `
       <div class="painel-info-placeholder">
-        <span class="placeholder-icone">🗺️</span>
+        <span class="placeholder-icone">${svgHtml('mapa', 28)}</span>
         <h4>Selecione um ponto de partida</h4>
         <p>Clique em qualquer local no mapa ou use a busca acima para ver detalhes e traçar sua rota acessível.</p>
       </div>`

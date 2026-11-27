@@ -11,6 +11,8 @@
  * - Rota animada em azul
  */
 
+import { criarIconeSvgMapa } from '../ui/icons.js'
+
 const NS = 'http://www.w3.org/2000/svg'
 
 /** Cria um elemento SVG com atributos */
@@ -22,61 +24,62 @@ function svgEl(tag, attrs = {}) {
   return el
 }
 
-/** Configuração visual por tipo de ponto de interesse */
+/** Configuração visual por tipo de ponto de interesse (sem emojis, ícones vetoriais) */
 const CONFIG_PONTOS = {
   banheiro: {
     cor: '#0284c7',
-    icone: '🚻',
+    icone: 'banheiro',
     rotulo: 'Banheiro',
   },
   'banheiro-acessivel': {
-    cor: '#2563eb',
-    icone: '♿',
+    cor: '#1d4ed8',
+    icone: 'acessibilidade',
     rotulo: 'Banheiro Acessível',
+    acessivel: true,
   },
   laboratorio: {
     cor: '#7c3aed',
-    icone: '💻',
+    icone: 'laboratorio',
     rotulo: 'Laboratório',
   },
   entrada: {
     cor: '#16a34a',
-    icone: '🚪',
+    icone: 'entrada',
     rotulo: 'Entrada / Acesso',
   },
   auditorio: {
     cor: '#d97706',
-    icone: '📢',
+    icone: 'auditorio',
     rotulo: 'Auditório',
   },
   coordenacao: {
     cor: '#2563eb',
-    icone: '🎓',
+    icone: 'coordenacao',
     rotulo: 'Coordenação',
   },
   administrativo: {
     cor: '#475569',
-    icone: '🏛️',
+    icone: 'administrativo',
     rotulo: 'Administrativo',
   },
   servico: {
     cor: '#059669',
-    icone: '🏦',
+    icone: 'servico',
     rotulo: 'Serviço',
   },
   apoio: {
     cor: '#64748b',
-    icone: '📦',
+    icone: 'apoio',
     rotulo: 'Apoio',
   },
   sala: {
     cor: '#4f46e5',
-    icone: '📝',
+    icone: 'sala',
     rotulo: 'Sala',
   },
   default: {
     cor: '#3b82f6',
-    icone: '📍',
+    icone: 'pin',
     rotulo: 'Ponto de Interesse',
   },
 }
@@ -346,16 +349,17 @@ export function renderizarGrafo(dados, camadaEl, largura, altura) {
     gRampas.appendChild(g)
   }
 
-  // ── 6. Pontos de Interesse (Pins com Ícone Centralizado, sem nomes poluindo) ───────────
+  // ── 6. Pontos de Interesse (Pins vetoriais destacados, sem emojis) ───────────
   for (const ponto of dados.pontos ?? []) {
     if (!ponto.posicao) continue
 
     const cfg = obterConfigPonto(ponto)
     const px = ponto.posicao.x
     const py = ponto.posicao.y
+    const ehAcessivel = Boolean(cfg.acessivel || ponto.acessivel)
 
     const g = svgEl('g', {
-      class: 'ponto-elemento',
+      class: ehAcessivel ? 'ponto-elemento ponto-acessivel' : 'ponto-elemento',
       'data-id': ponto.id,
       'data-tipo': 'ponto',
       'data-categoria': ponto.tipo,
@@ -371,7 +375,7 @@ export function renderizarGrafo(dados, camadaEl, largura, altura) {
     // Halo animado de seleção (visível quando ativo/selecionado)
     const halo = svgEl('circle', {
       cx: px, cy: py,
-      r: 12,
+      r: 15,
       fill: 'none',
       stroke: cfg.cor,
       'stroke-width': '2.5',
@@ -381,37 +385,41 @@ export function renderizarGrafo(dados, camadaEl, largura, altura) {
     // Hit-area transparente ampla para facilitar o clique
     const hit = svgEl('circle', {
       cx: px, cy: py,
-      r: 20,
+      r: 22,
       fill: '#ffffff',
       'fill-opacity': '0.001',
       'pointer-events': 'all',
       style: 'cursor: pointer;',
     })
 
-    // Pin circular com sombra e borda branca de destaque
+    // Anel sutil de destaque para pontos acessíveis
+    if (ehAcessivel) {
+      const anelAcessivel = svgEl('circle', {
+        cx: px, cy: py,
+        r: 16,
+        fill: 'none',
+        stroke: '#22c55e',
+        'stroke-width': '2',
+        'stroke-dasharray': '3 2',
+        class: 'pin-anel-acessivel',
+        'pointer-events': 'none',
+      })
+      g.appendChild(anelAcessivel)
+    }
+
+    // Pin circular destacado com borda branca espessa e sombra
     const pin = svgEl('circle', {
       cx: px, cy: py,
-      r: 11,
+      r: 13.5,
       fill: cfg.cor,
       stroke: '#ffffff',
-      'stroke-width': '2.2',
+      'stroke-width': '2.6',
       filter: 'url(#sombra-pin)',
       class: 'pin-circulo',
     })
 
-    // Ícone SVG/emoji perfeitamente centralizado
-    const icone = svgEl('text', {
-      x: px,
-      y: py + 0.5,
-      'text-anchor': 'middle',
-      'dominant-baseline': 'central',
-      'alignment-baseline': 'central',
-      'font-size': '10.5',
-      fill: '#ffffff',
-      'pointer-events': 'none',
-      style: 'user-select: none;',
-    })
-    icone.textContent = cfg.icone
+    // Ícone vetorial SVG perfeitamente centralizado
+    const icone = criarIconeSvgMapa(cfg.icone, px, py, 14.5, '#ffffff')
 
     // Não renderizamos labels de texto no mapa para manter o visual limpo e minimalista
     g.append(halo, hit, pin, icone)

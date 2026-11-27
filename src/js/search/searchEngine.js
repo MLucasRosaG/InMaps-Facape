@@ -7,6 +7,8 @@
  * - Nós do mapa
  */
 
+import { svgHtml } from '../ui/icons.js'
+
 /**
  * @param {Object} dados — { blocos, pontos, rampas, nos, nosTateis, ... }
  * @param {Object} mapa  — retorno de inicializarMapa()
@@ -22,37 +24,37 @@ export function inicializarBusca(dados, mapa, rotaCallbacks = {}, onFocarItem = 
     return
   }
 
-  // Monta lista de pesquisa com prioridades
+  // Monta lista de pesquisa com prioridades (ícones vetoriais sem emojis)
   const fontes = [
     ...(dados.blocos ?? []).map((b) => ({
       ...b,
       _tipo: 'Bloco',
       _categoria: 'bloco',
-      _icone: '🏢',
+      _icone: 'bloco',
+      _cor: '#2563eb',
       _prioridade: 1,
     })),
-    ...(dados.pontos ?? []).map((p) => ({
-      ...p,
-      _tipo: p.tipo ? `Ponto (${p.tipo})` : 'Ponto de Interesse',
-      _categoria: 'ponto',
-      _icone: (p.nome || '').toLowerCase().includes('acessivel') || (p.nome || '').toLowerCase().includes('acessível')
-        ? '♿'
-        : p.tipo === 'banheiro'
-        ? '🚻'
-        : p.tipo === 'laboratorio'
-        ? '💻'
-        : p.tipo === 'auditorio'
-        ? '📢'
-        : p.tipo === 'entrada'
-        ? '🚪'
-        : '📍',
-      _prioridade: 2,
-    })),
+    ...(dados.pontos ?? []).map((p) => {
+      const ehAcessivel = (p.nome || '').toLowerCase().includes('acessivel') || (p.nome || '').toLowerCase().includes('acessível')
+      return {
+        ...p,
+        _tipo: p.tipo ? `Ponto (${p.tipo})` : 'Ponto de Interesse',
+        _categoria: 'ponto',
+        _icone: ehAcessivel
+          ? 'acessibilidade'
+          : ['banheiro', 'laboratorio', 'auditorio', 'entrada', 'coordenacao', 'administrativo', 'servico', 'apoio', 'sala'].includes(p.tipo)
+          ? p.tipo
+          : 'pin',
+        _cor: ehAcessivel ? '#1d4ed8' : p.tipo === 'laboratorio' ? '#7c3aed' : p.tipo === 'entrada' ? '#16a34a' : '#0284c7',
+        _prioridade: 2,
+      }
+    }),
     ...(dados.rampas ?? []).map((r) => ({
       ...r,
       _tipo: 'Rampa Acessível',
       _categoria: 'rampa',
-      _icone: '♿',
+      _icone: 'rampa',
+      _cor: '#16a34a',
       _prioridade: 3,
     })),
   ]
@@ -99,7 +101,8 @@ export function inicializarBusca(dados, mapa, rotaCallbacks = {}, onFocarItem = 
 
       const icone = document.createElement('span')
       icone.className = 'resultado-icone'
-      icone.textContent = item._icone || '📍'
+      icone.style.color = item._cor || '#0284c7'
+      icone.innerHTML = svgHtml(item._icone || 'pin', 17)
 
       const info = document.createElement('div')
       info.className = 'resultado-info'
