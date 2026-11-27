@@ -12,11 +12,12 @@ const SVG_NS = 'http://www.w3.org/2000/svg'
  */
 export const ICON_DEFS = {
   acessibilidade: {
-    kind: 'fill',
+    kind: 'stroke',
     paths: [
-      'M12 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4Z',
-      'M10.5 7.5a1.5 1.5 0 0 1 1.5-1.5h.2a1.5 1.5 0 0 1 1.46 1.15l.54 2.35h3.55a1 1 0 1 1 0 2h-3.1l.45 1.95 2.4 3.85a1.1 1.1 0 1 1-1.86 1.16l-2.08-3.34H10.5v-1.8h2.6l-.35-1.55H10.5V7.5Z',
-      'M9.5 11.2a5.2 5.2 0 1 0 5.5 7.75 1 1 0 1 1 1.72 1.02A7.2 7.2 0 1 1 8.6 9.35a1 1 0 1 1 .9 1.85Z',
+      'M10 3a1.5 1.5 0 1 0 0 3a1.5 1.5 0 1 0 0-3',
+      'M10 8.5v6h5l2.5 5H19',
+      'M10 11h4.5',
+      'M6.31 12.92a4.5 4.5 0 1 0 7.92 4.12',
     ],
   },
   mapa: {
@@ -194,7 +195,7 @@ export function svgHtml(nome, tamanho = 16, extraClass = '') {
 /**
  * Cria um nó <g> SVG posicionado em (cx, cy) com o ícone escalado para o mapa.
  */
-export function criarIconeSvgMapa(nome, cx, cy, tamanho = 13, cor = '#ffffff') {
+export function criarIconeSvgMapa(nome, cx, cy, tamanho = 14, cor = '#ffffff') {
   const def = ICON_DEFS[nome] || ICON_DEFS.pin
   const isFill = def.kind === 'fill'
   const escala = tamanho / 24
@@ -214,7 +215,8 @@ export function criarIconeSvgMapa(nome, cx, cy, tamanho = 13, cor = '#ffffff') {
     } else {
       path.setAttribute('fill', 'none')
       path.setAttribute('stroke', cor)
-      path.setAttribute('stroke-width', '2.3')
+      // Stroke mais espesso para boa visibilidade dentro do pin
+      path.setAttribute('stroke-width', '2.6')
       path.setAttribute('stroke-linecap', 'round')
       path.setAttribute('stroke-linejoin', 'round')
     }

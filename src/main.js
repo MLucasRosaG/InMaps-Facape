@@ -14,6 +14,7 @@ import {
   limparRota,
   atualizarFiltros,
   realcarNo,
+  realcarDestino,
 } from './js/map/graphRenderer.js'
 import { construirGrafo, calcularRota, encontrarNoMaisProximo } from './js/routing/pathfinder.js'
 import { inicializarBusca } from './js/search/searchEngine.js'
@@ -35,10 +36,6 @@ document.querySelector('#app').innerHTML = `
           <div id="logo">InMaps</div>
           <div id="logo-sub">FACAPE · Navegação do Campus</div>
         </div>
-        <span class="brand-a11y-badge" title="Mapa focado em acessibilidade">
-          ${svgHtml('acessibilidade', 15)}
-          <span>Acessível</span>
-        </span>
       </div>
     </div>
 
@@ -66,11 +63,11 @@ document.querySelector('#app').innerHTML = `
     <div id="painel-filtros">
       <h3>Camadas Visíveis</h3>
       <label><input type="checkbox" id="filtro-pontos"  checked> <span class="filtro-icone cor-azul">${svgHtml('pin', 15)}</span> Pontos de Interesse</label>
-      <label><input type="checkbox" id="filtro-tateis"  checked> <span class="filtro-icone cor-ambar">${svgHtml('pisoTatil', 15)}</span> Piso Tátil (com setas)</label>
-      <label><input type="checkbox" id="filtro-rampas"  checked> <span class="filtro-icone cor-verde">${svgHtml('rampa', 15)}</span> Rampas de Acesso</label>
-      <label><input type="checkbox" id="filtro-ruas"    checked> <span class="filtro-icone cor-cinza">${svgHtml('rua', 15)}</span> Vias / Ruas</label>
-      <label><input type="checkbox" id="filtro-arestas" checked> <span class="filtro-icone cor-cinza">${svgHtml('caminho', 15)}</span> Caminhos Gerais</label>
-      <label><input type="checkbox" id="filtro-blocos">          <span class="filtro-icone cor-indigo">${svgHtml('bloco', 15)}</span> Blocos do Campus</label>
+      <label><input type="checkbox" id="filtro-tateis"         > <span class="filtro-icone cor-ambar">${svgHtml('pisoTatil', 15)}</span> Piso Tátil (com setas)</label>
+      <label><input type="checkbox" id="filtro-rampas"         > <span class="filtro-icone cor-verde">${svgHtml('rampa', 15)}</span> Rampas de Acesso</label>
+      <label><input type="checkbox" id="filtro-ruas"           > <span class="filtro-icone cor-cinza">${svgHtml('rua', 15)}</span> Vias / Ruas</label>
+      <label><input type="checkbox" id="filtro-arestas"        > <span class="filtro-icone cor-cinza">${svgHtml('caminho', 15)}</span> Caminhos Gerais</label>
+      <label><input type="checkbox" id="filtro-blocos"         > <span class="filtro-icone cor-indigo">${svgHtml('bloco', 15)}</span> Blocos do Campus</label>
     </div>
 
     <!-- LEGENDA DO MAPA -->
@@ -106,7 +103,7 @@ document.querySelector('#app').innerHTML = `
 
       <!-- SELO DE ACESSIBILIDADE NO MAPA -->
       <div id="selo-acessibilidade-mapa" aria-label="Mapa de Acessibilidade do Campus">
-        <span class="selo-a11y-icone">${svgHtml('acessibilidade', 16)}</span>
+        <span class="selo-a11y-icone">${svgHtml('acessibilidade', 22)}</span>
         <div class="selo-a11y-texto">
           <strong>Mapa Acessível</strong>
           <span>Prioriza piso tátil e rampas</span>
@@ -160,6 +157,7 @@ async function iniciarApp() {
   let svgGrafo = null
   let grafo = null
   let localPartida = null
+  let dropdownAbort = null
 
   function montarGrafo() {
     const larg = imagem.naturalWidth
@@ -168,6 +166,26 @@ async function iniciarApp() {
 
     svgGrafo = renderizarGrafo(dados, camada, larg, alt)
     grafo = construirGrafo(dados.nos, dados.arestas, dados.nosTateis, dados.arestasTateis)
+
+    // Aplica filtros iniciais (somente Pontos de Interesse visíveis — visual limpo)
+    atualizarFiltros(svgGrafo, filtros)
+
+    // ── Rota padrão ao abrir: Hall de Entrada → CAD ───────────────────
+    // O professor pediu que essa rota já inicie selecionada ao abrir o mapa
+    requestAnimationFrame(() => {
+      const hallItem = dados.pontos?.find((p) => p.id === 'ponto-01')
+      if (hallItem) {
+        definirPontoPartida(hallItem, 'ponto')
+        // Aguarda o DOM do cartão renderizar e seleciona CAD automaticamente
+        requestAnimationFrame(() => {
+          const sel = document.querySelector('#select-destino')
+          if (sel) {
+            sel.value = 'ponto-09'
+            sel.dispatchEvent(new Event('change'))
+          }
+        })
+      }
+    })
 
     // Clique direto no mapa: define o item clicado como ponto de partida
     svgGrafo.addEventListener('click', (ev) => {
@@ -215,25 +233,44 @@ async function iniciarApp() {
     (a.nome || a.id).localeCompare(b.nome || b.id, 'pt-BR')
   )
 
-  function gerarOpcoesDestino(origemId) {
+  function obterIconeDestino(item, categoria) {
+    if (categoria === 'bloco') return { icone: 'bloco', cor: '#2563eb' }
+    const tipo = item.tipo || 'pin'
+    const nomeLower = (item.nome || '').toLowerCase()
+    if (nomeLower.includes('acessivel') || nomeLower.includes('acessível')) {
+      return { icone: 'acessibilidade', cor: '#1d4ed8' }
+    }
+    const icone = ['banheiro', 'laboratorio', 'auditorio', 'entrada', 'coordenacao', 'administrativo', 'servico', 'apoio', 'sala'].includes(tipo)
+      ? tipo
+      : 'pin'
+    const cor = tipo === 'laboratorio' ? '#7c3aed' : tipo === 'entrada' ? '#16a34a' : '#0284c7'
+    return { icone, cor }
+  }
+
+  function gerarOpcoesDestinoCustom(origemId) {
     const pontosFiltrados = pontosOrdenados.filter((p) => p.id !== origemId)
     const blocosFiltrados = blocosOrdenados.filter((b) => b.id !== origemId)
 
-    const grupoPontos = pontosFiltrados
-      .map((p) => `<option value="${p.id}">${p.nome || p.id}</option>`)
-      .join('')
-    const grupoBlocos = blocosFiltrados
-      .map((b) => `<option value="${b.id}">${b.nome || b.id}</option>`)
-      .join('')
+    const renderItem = (item, categoria) => {
+      const nome = item.nome || item.id
+      const { icone, cor } = obterIconeDestino(item, categoria)
+      return `
+        <button type="button" class="destino-opcao" role="option" data-value="${item.id}" data-nome="${nome.replace(/"/g, '&quot;')}">
+          <span class="destino-opcao-icone" style="background:${cor}15;color:${cor}">${svgHtml(icone, 14)}</span>
+          <span class="destino-opcao-nome">${nome}</span>
+          <span class="destino-opcao-check">${svgHtml('check', 14)}</span>
+        </button>
+      `
+    }
+
+    const grupoPontos = pontosFiltrados.map((p) => renderItem(p, 'ponto')).join('')
+    const grupoBlocos = blocosFiltrados.map((b) => renderItem(b, 'bloco')).join('')
 
     return `
-      <option value="">Selecione para onde deseja ir...</option>
-      <optgroup label="Pontos de Interesse & Serviços">
-        ${grupoPontos}
-      </optgroup>
-      <optgroup label="Blocos Acadêmicos">
-        ${grupoBlocos}
-      </optgroup>
+      <div class="destino-grupo-titulo">Pontos de Interesse & Serviços</div>
+      ${grupoPontos}
+      <div class="destino-grupo-titulo">Blocos Acadêmicos</div>
+      ${grupoBlocos}
     `
   }
 
@@ -270,6 +307,7 @@ async function iniciarApp() {
     let tag = ''
     let iconeNome = 'pin'
     let iconeCor = '#0284c7'
+    const ehHallDeEntrada = item.id === 'ponto-01'
 
     if (categoria === 'bloco') {
       iconeNome = 'bloco'
@@ -296,10 +334,10 @@ async function iniciarApp() {
     }
 
     const html = `
-      <div class="cartao-ponto">
+      <div class="cartao-ponto${ehHallDeEntrada ? ' hall-destaque' : ''}">
         <div class="cartao-ponto-header">
           <div class="cartao-ponto-titulo-box">
-            <span class="cartao-ponto-icone" style="background:${iconeCor}18;color:${iconeCor}">${svgHtml(iconeNome, 20)}</span>
+            <span class="cartao-ponto-icone" style="background:${iconeCor}18;color:${iconeCor}">${svgHtml(iconeNome, ehHallDeEntrada ? 24 : 20)}</span>
             <div class="cartao-ponto-textos">
               <span class="ponto-subtitulo">Ponto de Partida</span>
               <h4>${titulo}</h4>
@@ -314,13 +352,25 @@ async function iniciarApp() {
 
         <!-- ESCOLHA DO DESTINO -->
         <div class="secao-definir-destino">
-          <label for="select-destino">
+          <label for="btn-destino-trigger">
             <span class="icone-destino">${svgHtml('destino', 14)}</span> Para onde deseja ir?
           </label>
-          <div class="select-wrapper">
-            <select id="select-destino">
-              ${gerarOpcoesDestino(item.id)}
-            </select>
+          <div class="select-wrapper" id="destino-dropdown-wrapper">
+            <input type="hidden" id="select-destino" value="" />
+            <button type="button" id="btn-destino-trigger" class="destino-select-btn" aria-haspopup="listbox" aria-expanded="false">
+              <span class="destino-btn-texto placeholder">Selecione para onde deseja ir...</span>
+              <span class="destino-btn-seta" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+              </span>
+            </button>
+            <div id="destino-dropdown" class="destino-dropdown" role="listbox" hidden>
+              <div class="destino-busca-box">
+                <input type="search" id="destino-filtro-input" class="destino-filtro-input" placeholder="Filtrar destino..." autocomplete="off" />
+              </div>
+              <div class="destino-lista" id="destino-lista">
+                ${gerarOpcoesDestinoCustom(item.id)}
+              </div>
+            </div>
           </div>
 
           <!-- CARD RESULTADO DA ROTA CALCULADA -->
@@ -359,10 +409,108 @@ async function iniciarApp() {
       resetarPlaceholderInfo()
     })
 
-    // Seleção de destino dispara o cálculo da rota imediatamente
+    // Seleção de destino customizada
     const selectDestino = document.querySelector('#select-destino')
+    const wrapperDestino = document.querySelector('#destino-dropdown-wrapper')
+    const btnDestino = document.querySelector('#btn-destino-trigger')
+    const btnDestinoTexto = btnDestino?.querySelector('.destino-btn-texto')
+    const dropdownDestino = document.querySelector('#destino-dropdown')
+    const filtroDestino = document.querySelector('#destino-filtro-input')
+    const listaDestino = document.querySelector('#destino-lista')
+
+    function fecharDropdownDestino() {
+      if (!dropdownDestino || dropdownDestino.hidden) return
+      dropdownDestino.hidden = true
+      btnDestino?.setAttribute('aria-expanded', 'false')
+      wrapperDestino?.classList.remove('aberto')
+    }
+
+    function abrirDropdownDestino() {
+      if (!dropdownDestino) return
+      dropdownDestino.hidden = false
+      btnDestino?.setAttribute('aria-expanded', 'true')
+      wrapperDestino?.classList.add('aberto')
+      if (filtroDestino) {
+        filtroDestino.value = ''
+        filtrarOpcoesDestino('')
+        requestAnimationFrame(() => filtroDestino.focus())
+      }
+    }
+
+    function filtrarOpcoesDestino(termo) {
+      if (!listaDestino) return
+      const q = termo.trim().toLowerCase()
+      const opcoes = listaDestino.querySelectorAll('.destino-opcao')
+      opcoes.forEach((op) => {
+        const nome = (op.dataset.nome || '').toLowerCase()
+        op.hidden = q ? !nome.includes(q) : false
+      })
+      // Esconde títulos de grupo sem opções visíveis
+      listaDestino.querySelectorAll('.destino-grupo-titulo').forEach((titulo) => {
+        let prox = titulo.nextElementSibling
+        let temVisivel = false
+        while (prox && !prox.classList.contains('destino-grupo-titulo')) {
+          if (prox.classList.contains('destino-opcao') && !prox.hidden) {
+            temVisivel = true
+            break
+          }
+          prox = prox.nextElementSibling
+        }
+        titulo.hidden = !temVisivel
+      })
+    }
+
+    function atualizarVisualSelecao(idDestino) {
+      if (!listaDestino || !btnDestinoTexto) return
+      listaDestino.querySelectorAll('.destino-opcao').forEach((op) => {
+        const ativo = op.dataset.value === idDestino
+        op.classList.toggle('selecionada', ativo)
+        op.setAttribute('aria-selected', ativo ? 'true' : 'false')
+      })
+      if (!idDestino) {
+        btnDestinoTexto.textContent = 'Selecione para onde deseja ir...'
+        btnDestinoTexto.classList.add('placeholder')
+      } else {
+        const local = encontrarLocalPorId(idDestino)
+        btnDestinoTexto.textContent = local?.nome || idDestino
+        btnDestinoTexto.classList.remove('placeholder')
+      }
+    }
+
+    btnDestino?.addEventListener('click', (e) => {
+      e.stopPropagation()
+      if (dropdownDestino?.hidden) abrirDropdownDestino()
+      else fecharDropdownDestino()
+    })
+
+    filtroDestino?.addEventListener('input', (e) => {
+      filtrarOpcoesDestino(e.target.value)
+    })
+
+    filtroDestino?.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') fecharDropdownDestino()
+    })
+
+    listaDestino?.addEventListener('click', (e) => {
+      const opcao = e.target.closest('.destino-opcao')
+      if (!opcao || !selectDestino) return
+      selectDestino.value = opcao.dataset.value
+      fecharDropdownDestino()
+      selectDestino.dispatchEvent(new Event('change'))
+    })
+
+    if (dropdownAbort) dropdownAbort.abort()
+    dropdownAbort = new AbortController()
+
+    document.addEventListener('click', (e) => {
+      if (wrapperDestino && !wrapperDestino.contains(e.target)) {
+        fecharDropdownDestino()
+      }
+    }, { capture: true, signal: dropdownAbort.signal })
+
     selectDestino?.addEventListener('change', (e) => {
       const idDestino = e.target.value
+      atualizarVisualSelecao(idDestino)
       executarCalculoRota(item.id, idDestino)
     })
 
@@ -372,7 +520,10 @@ async function iniciarApp() {
       if (svgGrafo) limparRota(svgGrafo)
       const cardRes = document.querySelector('#card-resultado-rota')
       if (cardRes) cardRes.hidden = true
-      if (selectDestino) selectDestino.value = ''
+      if (selectDestino) {
+        selectDestino.value = ''
+        atualizarVisualSelecao('')
+      }
     })
 
     if (item.posicao && mapa?.focarEm) {
@@ -420,6 +571,7 @@ async function iniciarApp() {
     }
 
     destacarRota(resultado.caminho, grafo, svgGrafo)
+    realcarDestino(svgGrafo, idDestino, true)
 
     const ESCALA_METROS = 0.15
     const metros = Math.round(resultado.distancia * ESCALA_METROS)
@@ -456,12 +608,12 @@ async function iniciarApp() {
 
   // ── 10. Filtros de Camadas ────────────────────────────────────────
   const filtros = {
-    blocos:  false, // Começa desativado por padrão
-    pontos:  true,
-    tateis:  true,
-    rampas:  true,
-    ruas:    true,
-    arestas: true,
+    blocos:  false,
+    pontos:  true,   // Apenas Pontos de Interesse visíveis por padrão — visual limpo
+    tateis:  false,
+    rampas:  false,
+    ruas:    false,
+    arestas: false,
   }
 
   function aplicarFiltros() {
