@@ -51,10 +51,11 @@ document.querySelector('#app').innerHTML = `
     <!-- PAINEL DE INFORMAÇÕES DO LOCAL SELECIONADO & DESTINO -->
     <div id="painel-info">
       <button type="button" id="painel-info-toggle" class="painel-info-toggle"
-              aria-expanded="true" aria-controls="painel-info-conteudo">
-        <span id="painel-info-resumo">Detalhes do local</span>
+              aria-label="Expandir informações do local"
+              aria-expanded="false" aria-controls="painel-info-conteudo">
         <span class="painel-info-seta" aria-hidden="true">⌄</span>
       </button>
+      <div id="painel-info-resumo" class="painel-info-resumo">Detalhes do local</div>
       <div id="painel-info-conteudo">
         <div class="painel-info-placeholder">
           <span class="placeholder-icone">${svgHtml('mapa', 28)}</span>
@@ -123,12 +124,20 @@ document.querySelector('#app').innerHTML = `
         <button id="zoom-reset" aria-label="Redefinir visualização"></button>
       </div>
 
+      <!-- Feedback de carregamento do mapa -->
+      <div id="mapa-loading" role="status" aria-live="polite">
+        <span class="mapa-loading-spinner" aria-hidden="true"></span>
+        <strong>Carregando mapa...</strong>
+        <span>Preparando a maquete e os caminhos</span>
+      </div>
+
       <!-- VIEWPORT E CAMADA DE RENDERIZAÇÃO -->
       <div id="mapa-viewport">
         <div id="mapa-camada">
           <img id="mapa-imagem"
-               src="${import.meta.env.BASE_URL}images/Mapa_Facape.png"
-               alt="Mapa do Campus da FACAPE" />
+               src="${import.meta.env.BASE_URL}images/Mapa_Facape.webp"
+               alt="Mapa do Campus da FACAPE"
+               loading="eager" fetchpriority="high" decoding="async" />
         </div>
       </div>
 
@@ -149,11 +158,37 @@ async function iniciarApp() {
     if (!painelInfo) return
     painelInfo.classList.toggle('recolhido', recolhido)
     painelInfoToggle?.setAttribute('aria-expanded', String(!recolhido))
+    painelInfoToggle?.setAttribute(
+      'aria-label',
+      recolhido ? 'Expandir informações do local' : 'Recolher informações do local'
+    )
   }
+
+  const ehMobile = window.matchMedia('(max-width: 700px)')
+  // No celular, a maquete é a prioridade inicial: o cartão começa recolhido.
+  if (ehMobile.matches) recolherPainelInfo(true)
 
   painelInfoToggle?.addEventListener('click', () => {
     recolherPainelInfo(!painelInfo.classList.contains('recolhido'))
   })
+
+  const mapaLoading = document.querySelector('#mapa-loading')
+  function finalizarCarregamentoMapa(erro = false) {
+    if (!mapaLoading) return
+    if (erro) {
+      mapaLoading.classList.add('erro')
+      mapaLoading.innerHTML = `
+        <strong>Não foi possível carregar o mapa</strong>
+        <span>Verifique sua conexão e tente novamente.</span>
+        <button type="button" id="mapa-tentar-novamente">Tentar novamente</button>
+      `
+      mapaLoading.querySelector('#mapa-tentar-novamente')
+        ?.addEventListener('click', () => window.location.reload())
+      return
+    }
+    mapaLoading.classList.add('concluido')
+    window.setTimeout(() => mapaLoading.remove(), 220)
+  }
 
   // ── 3. Carregar todos os dados JSON ──────────────────────────────
   let dados
@@ -184,6 +219,7 @@ async function iniciarApp() {
 
     svgGrafo = renderizarGrafo(dados, camada, larg, alt)
     grafo = construirGrafo(dados.nos, dados.arestas, dados.nosTateis, dados.arestasTateis)
+    finalizarCarregamentoMapa()
 
     // Aplica filtros iniciais (somente Pontos de Interesse visíveis — visual limpo)
     atualizarFiltros(svgGrafo, filtros)
@@ -201,6 +237,8 @@ async function iniciarApp() {
             sel.value = 'ponto-09'
             sel.dispatchEvent(new Event('change'))
           }
+          // A rota inicial também não deve deixar o cartão aberto no mobile.
+          if (ehMobile.matches) recolherPainelInfo(true)
         })
       }
     })
@@ -238,8 +276,11 @@ async function iniciarApp() {
 
   if (imagem.complete && imagem.naturalWidth > 0) {
     requestAnimationFrame(montarGrafo)
+  } else if (imagem.complete) {
+    finalizarCarregamentoMapa(true)
   } else {
     imagem.addEventListener('load', () => requestAnimationFrame(montarGrafo), { once: true })
+    imagem.addEventListener('error', () => finalizarCarregamentoMapa(true), { once: true })
   }
 
   // ── 6. Montar Lista Ordenada de Locais ────────────────────────────

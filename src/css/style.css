@@ -591,6 +591,7 @@ html, body {
 
 /* ── Info Panel ────────────────────────────────────────────────── */
 .painel-info-toggle { display: none; }
+.painel-info-resumo { display: none; }
 
 #painel-info {
   padding: 16px;
@@ -1256,6 +1257,56 @@ html, body {
 #mapa-controles button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
 
 /* ── Mobile ────────────────────────────────────────────────────── */
+/* Feedback visual enquanto imagem e camadas do mapa são preparadas. */
+#mapa-loading {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 24px;
+  background: #eef2f6;
+  color: #334155;
+  text-align: center;
+  transition: opacity .2s ease;
+}
+
+#mapa-loading strong { font-size: 15px; font-weight: 700; }
+#mapa-loading > span:last-child { color: #64748b; font-size: 12px; }
+
+.mapa-loading-spinner {
+  width: 38px;
+  height: 38px;
+  border: 3px solid #cbd5e1;
+  border-top-color: #0f766e;
+  border-radius: 50%;
+  animation: mapa-girar .8s linear infinite;
+}
+
+@keyframes mapa-girar { to { transform: rotate(360deg); } }
+
+#mapa-loading.concluido { opacity: 0; pointer-events: none; }
+#mapa-loading.erro { gap: 12px; }
+#mapa-loading.erro button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 10px;
+  background: #0f766e;
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+}
+#mapa-loading.erro .mapa-loading-spinner { display: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mapa-loading-spinner { animation-duration: 1.8s; }
+  #mapa-loading { transition: none; }
+}
+
 @media (max-width: 700px) {
   #app-layout { flex-direction: column; }
 
@@ -1377,69 +1428,64 @@ html, body {
     box-shadow: 0 5px 22px rgba(15, 23, 42, .22);
   }
 
-  /* Painel de informações com dois estados reais no mobile. */
-  .painel-info-toggle { display: flex; }
-
-  #painel-info {
-    box-sizing: border-box;
-    transition: height .24s ease, max-height .24s ease, padding .24s ease,
-      border-radius .24s ease;
-  }
-
+  /* Painel inferior com aba semicircular no estilo Google Maps. */
   .painel-info-toggle {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    width: 100%;
-    min-height: 34px;
-    margin: 0 0 8px;
-    padding: 0 2px;
-    border: 0;
-    background: transparent;
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: grid;
+    place-items: center;
+    width: 68px;
+    height: 27px;
+    margin: 0;
+    padding: 0;
+    border: 1px solid rgba(226, 232, 240, .98);
+    border-bottom: 0;
+    border-radius: 36px 36px 0 0;
+    background: rgba(255, 255, 255, .98);
     color: #334155;
-    font: inherit;
-    font-size: 13px;
-    font-weight: 700;
-    text-align: left;
+    box-shadow: 0 -3px 9px rgba(15, 23, 42, .07);
     cursor: pointer;
-  }
-
-  .painel-info-toggle #painel-info-resumo {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    z-index: 2;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .painel-info-seta {
-    display: grid;
-    place-items: center;
-    flex: 0 0 30px;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background: #f1f5f9;
-    color: #334155;
+    display: block;
     font-size: 22px;
     line-height: 1;
+    transform: rotate(180deg);
     transition: transform .2s ease;
+  }
+
+  .painel-info-resumo {
+    display: none;
+    min-width: 0;
+    overflow: hidden;
+    color: #1e293b;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    text-overflow: ellipsis;
   }
 
   #painel-info.recolhido {
     height: 66px;
     max-height: 66px;
-    overflow: hidden;
-    padding: 7px 14px;
+    overflow: visible;
+    padding: 20px 14px 8px;
     border-radius: 18px;
   }
 
-  #painel-info.recolhido .painel-info-toggle {
-    min-height: 50px;
-    margin: 0;
+  #painel-info.recolhido .painel-info-resumo {
+    display: block;
+    padding-top: 4px;
   }
 
-  #painel-info.recolhido .painel-info-seta {
-    transform: rotate(180deg);
+  #painel-info.recolhido .painel-info-toggle .painel-info-seta {
+    transform: rotate(0deg);
   }
 
   #painel-info.recolhido #painel-info-conteudo {

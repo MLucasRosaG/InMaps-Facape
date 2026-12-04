@@ -24,14 +24,7 @@ async function carregarArquivo(nome, caminho) {
       throw new Error(`HTTP ${resposta.status} ao buscar ${caminho}`)
     }
 
-    const texto = await resposta.text()
-
-    if (!texto.trim()) {
-      console.warn(`InMaps: arquivo vazio — ${nome}`)
-      return []
-    }
-
-    const dados = JSON.parse(texto)
+    const dados = await resposta.json()
 
     if (!Array.isArray(dados)) {
       throw new Error(`${nome}: conteúdo não é um array JSON`)
