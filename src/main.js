@@ -50,6 +50,11 @@ document.querySelector('#app').innerHTML = `
 
     <!-- PAINEL DE INFORMAÇÕES DO LOCAL SELECIONADO & DESTINO -->
     <div id="painel-info">
+      <button type="button" id="painel-info-toggle" class="painel-info-toggle"
+              aria-expanded="true" aria-controls="painel-info-conteudo">
+        <span id="painel-info-resumo">Detalhes do local</span>
+        <span class="painel-info-seta" aria-hidden="true">⌄</span>
+      </button>
       <div id="painel-info-conteudo">
         <div class="painel-info-placeholder">
           <span class="placeholder-icone">${svgHtml('mapa', 28)}</span>
@@ -136,6 +141,19 @@ document.querySelector('#app').innerHTML = `
 // ── 2. Inicialização da Aplicação ────────────────────────────────────
 async function iniciarApp() {
   const painelInfoConteudo = document.querySelector('#painel-info-conteudo')
+  const painelInfo = document.querySelector('#painel-info')
+  const painelInfoToggle = document.querySelector('#painel-info-toggle')
+  const painelInfoResumo = document.querySelector('#painel-info-resumo')
+
+  function recolherPainelInfo(recolhido) {
+    if (!painelInfo) return
+    painelInfo.classList.toggle('recolhido', recolhido)
+    painelInfoToggle?.setAttribute('aria-expanded', String(!recolhido))
+  }
+
+  painelInfoToggle?.addEventListener('click', () => {
+    recolherPainelInfo(!painelInfo.classList.contains('recolhido'))
+  })
 
   // ── 3. Carregar todos os dados JSON ──────────────────────────────
   let dados
@@ -296,6 +314,8 @@ async function iniciarApp() {
   function definirPontoPartida(item, categoria) {
     if (!item) return
     localPartida = item
+    if (painelInfoResumo) painelInfoResumo.textContent = item.nome || item.id
+    recolherPainelInfo(false)
 
     if (svgGrafo) {
       realcarNo(svgGrafo, item.id, true)
@@ -579,6 +599,8 @@ async function iniciarApp() {
     if (rotaDistancia) rotaDistancia.textContent = `~${metros} metros`
     if (rotaTrechos) rotaTrechos.textContent = `${resultado.caminho.length - 1} segmentos`
     if (cardResultadoRota) cardResultadoRota.hidden = false
+    // Em telas pequenas, prioriza a visualização do caminho após calcular a rota.
+    if (window.matchMedia('(max-width: 700px)').matches) recolherPainelInfo(true)
 
     // Centraliza a visão na origem do trajeto
     const noInicio = grafo[resultado.caminho[0]]?.no
@@ -589,6 +611,8 @@ async function iniciarApp() {
 
   function resetarPlaceholderInfo() {
     localPartida = null
+    if (painelInfoResumo) painelInfoResumo.textContent = 'Detalhes do local'
+    recolherPainelInfo(false)
     if (svgGrafo) {
       realcarNo(svgGrafo, null, true)
       limparRota(svgGrafo)

@@ -590,6 +590,8 @@ html, body {
 }
 
 /* ── Info Panel ────────────────────────────────────────────────── */
+.painel-info-toggle { display: none; }
+
 #painel-info {
   padding: 16px;
   border-bottom: 1px solid var(--border);
@@ -1375,6 +1377,75 @@ html, body {
     box-shadow: 0 5px 22px rgba(15, 23, 42, .22);
   }
 
+  /* Painel de informações com dois estados reais no mobile. */
+  .painel-info-toggle { display: flex; }
+
+  #painel-info {
+    box-sizing: border-box;
+    transition: height .24s ease, max-height .24s ease, padding .24s ease,
+      border-radius .24s ease;
+  }
+
+  .painel-info-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    min-height: 34px;
+    margin: 0 0 8px;
+    padding: 0 2px;
+    border: 0;
+    background: transparent;
+    color: #334155;
+    font: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .painel-info-toggle #painel-info-resumo {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .painel-info-seta {
+    display: grid;
+    place-items: center;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: #f1f5f9;
+    color: #334155;
+    font-size: 22px;
+    line-height: 1;
+    transition: transform .2s ease;
+  }
+
+  #painel-info.recolhido {
+    height: 66px;
+    max-height: 66px;
+    overflow: hidden;
+    padding: 7px 14px;
+    border-radius: 18px;
+  }
+
+  #painel-info.recolhido .painel-info-toggle {
+    min-height: 50px;
+    margin: 0;
+  }
+
+  #painel-info.recolhido .painel-info-seta {
+    transform: rotate(180deg);
+  }
+
+  #painel-info.recolhido #painel-info-conteudo {
+    display: none;
+  }
+
   /* Cartão inferior sobre o mapa: mostra origem, destino e resultado.
      O usuário continua vendo o mapa por trás e pode arrastar/usar o mapa. */
   #painel-info {
@@ -1493,6 +1564,12 @@ html, body {
   button, input, .destino-select-btn {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
+  }
+}
+
+@media (max-width: 700px) {
+  #app-layout:has(#painel-info.recolhido) #mapa-controles {
+    bottom: calc(82px + env(safe-area-inset-bottom));
   }
 }
 
