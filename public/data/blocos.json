@@ -2,46 +2,46 @@
   {
     "id": "bloco-01",
     "nome": "Bloco de Direito",
-    "descricao": "Bloco do curso de Direito, com salas de aula e ambientes de apoio às atividades do curso.",
+    "descricao": "",
     "posicao": {
-      "x": 1515,
-      "y": 72
+      "x": 1533,
+      "y": 70
     },
-    "largura": 268,
-    "altura": 69,
+    "largura": 275,
+    "altura": 65,
     "rotacao": 0,
     "acessivel": true
   },
   {
     "id": "bloco-02",
     "nome": "Bloco Computação",
-    "descricao": "Bloco do curso de Computação, onde ficam as salas de aula, os laboratórios de informática e a coordenação do curso.",
+    "descricao": "",
     "posicao": {
-      "x": 1245,
-      "y": 113
+      "x": 1260,
+      "y": 111
     },
-    "largura": 274,
-    "altura": 153,
+    "largura": 281,
+    "altura": 147,
     "rotacao": 0,
     "acessivel": true
   },
   {
     "id": "bloco-03",
     "nome": "Biblioteca",
-    "descricao": "Biblioteca da faculdade, com acervo para consulta e empréstimo e espaço para estudo individual e em grupo.",
+    "descricao": "",
     "posicao": {
       "x": 1506,
-      "y": 622
+      "y": 619
     },
     "largura": 232,
-    "altura": 385,
+    "altura": 380,
     "rotacao": 0,
     "acessivel": true
   },
   {
     "id": "bloco-04",
     "nome": "Estacionamento",
-    "descricao": "Estacionamento da faculdade, para veículos de alunos, professores, funcionários e visitantes.",
+    "descricao": "",
     "posicao": {
       "x": 354,
       "y": 577
@@ -54,12 +54,12 @@
   {
     "id": "bloco-05",
     "nome": "Bloco Contabeis",
-    "descricao": "Bloco do curso de Ciências Contábeis, com salas de aula e o laboratório do curso.",
+    "descricao": "",
     "posicao": {
-      "x": 1523,
+      "x": 1529,
       "y": 160
     },
-    "largura": 262,
+    "largura": 273,
     "altura": 69,
     "rotacao": 0,
     "acessivel": true
@@ -67,7 +67,7 @@
   {
     "id": "bloco-06",
     "nome": "Espaço Convivência",
-    "descricao": "Espaço de convivência para descanso, encontros e intervalos entre as aulas.",
+    "descricao": "",
     "posicao": {
       "x": 961,
       "y": 145
@@ -80,7 +80,7 @@
   {
     "id": "bloco-07",
     "nome": "Bloco Psicologia",
-    "descricao": "Bloco do curso de Psicologia, com salas de aula e a coordenação do curso.",
+    "descricao": "",
     "posicao": {
       "x": 1047,
       "y": 145
@@ -93,33 +93,33 @@
   {
     "id": "bloco-08",
     "nome": "Direção Geral",
-    "descricao": "Direção Geral da faculdade, responsável pela gestão administrativa e acadêmica da instituição.",
+    "descricao": "",
     "posicao": {
-      "x": 1055,
-      "y": 490
+      "x": 1065,
+      "y": 489
     },
-    "largura": 61,
-    "altura": 65,
+    "largura": 63,
+    "altura": 68,
     "rotacao": 0,
     "acessivel": true
   },
   {
     "id": "bloco-09",
     "nome": "Bloco GTI",
-    "descricao": "Bloco de Gestão da Tecnologia da Informação (GTI), com salas de aula e ambientes de apoio ao curso.",
+    "descricao": "",
     "posicao": {
-      "x": 1152,
+      "x": 1156,
       "y": 306
     },
-    "largura": 128,
-    "altura": 59,
+    "largura": 123,
+    "altura": 61,
     "rotacao": 0,
     "acessivel": true
   },
   {
     "id": "bloco-10",
     "nome": "Bloco Economia",
-    "descricao": "Bloco do curso de Economia, com salas de aula e ambientes de apoio ao curso.",
+    "descricao": "",
     "posicao": {
       "x": 1191,
       "y": 230
@@ -132,12 +132,12 @@
   {
     "id": "bloco-11",
     "nome": "Bloco Comex",
-    "descricao": "Bloco do curso de Comércio Exterior (Comex), com salas de aula e ambientes de apoio ao curso.",
+    "descricao": "",
     "posicao": {
-      "x": 1321,
+      "x": 1328,
       "y": 231
     },
-    "largura": 121,
+    "largura": 132,
     "altura": 58,
     "rotacao": 0,
     "acessivel": true
@@ -145,12 +145,12 @@
   {
     "id": "bloco-12",
     "nome": "Bloco Coordenações",
-    "descricao": "Reúne as coordenações dos cursos e setores de atendimento ao aluno, como Bolsa e Estágio e Pós-Graduação.",
+    "descricao": "",
     "posicao": {
-      "x": 1172,
+      "x": 1191,
       "y": 490
     },
-    "largura": 89,
+    "largura": 128,
     "altura": 55,
     "rotacao": 0,
     "acessivel": true
@@ -158,12 +158,12 @@
   {
     "id": "bloco-13",
     "nome": "Sala dos Professores",
-    "descricao": "Sala dos Professores, espaço de trabalho, reuniões e descanso do corpo docente.",
+    "descricao": "",
     "posicao": {
-      "x": 1239,
-      "y": 506
+      "x": 1241,
+      "y": 557
     },
-    "largura": 35,
+    "largura": 28,
     "altura": 83,
     "rotacao": 0,
     "acessivel": true
@@ -171,7 +171,7 @@
   {
     "id": "bloco-14",
     "nome": "NTI",
-    "descricao": "Núcleo de Tecnologia da Informação (NTI) da faculdade, responsável pela infraestrutura de TI, redes, sistemas e suporte técnico.",
+    "descricao": "",
     "posicao": {
       "x": 1147,
       "y": 408
@@ -184,12 +184,12 @@
   {
     "id": "bloco-15",
     "nome": "Bloco ADM",
-    "descricao": "Bloco de Administração, com salas de aula e ambientes de apoio ao curso e à gestão acadêmica.",
+    "descricao": "",
     "posicao": {
-      "x": 807,
-      "y": 407
+      "x": 815,
+      "y": 406
     },
-    "largura": 173,
+    "largura": 174,
     "altura": 59,
     "rotacao": 0,
     "acessivel": true
@@ -197,12 +197,12 @@
   {
     "id": "bloco-16",
     "nome": "CAD",
-    "descricao": "Setor CAD da faculdade, voltado ao atendimento e ao apoio aos alunos.",
+    "descricao": "",
     "posicao": {
-      "x": 990,
+      "x": 991,
       "y": 403
     },
-    "largura": 150,
+    "largura": 152,
     "altura": 81,
     "rotacao": 0,
     "acessivel": true

@@ -16,14 +16,6 @@
     "observacao": ""
   },
   {
-    "id": "aresta-03",
-    "de": "no-03",
-    "para": "no-04",
-    "largura": 12,
-    "acessivel": true,
-    "observacao": ""
-  },
-  {
     "id": "aresta-05",
     "de": "no-05",
     "para": "no-02",
@@ -91,14 +83,6 @@
     "id": "aresta-17",
     "de": "no-15",
     "para": "no-16",
-    "largura": 12,
-    "acessivel": true,
-    "observacao": ""
-  },
-  {
-    "id": "aresta-18",
-    "de": "no-16",
-    "para": "no-13",
     "largura": 12,
     "acessivel": true,
     "observacao": ""
@@ -256,14 +240,6 @@
     "observacao": ""
   },
   {
-    "id": "aresta-48",
-    "de": "no-38",
-    "para": "no-40",
-    "largura": 12,
-    "acessivel": true,
-    "observacao": ""
-  },
-  {
     "id": "aresta-50",
     "de": "no-40",
     "para": "no-42",
@@ -371,14 +347,6 @@
     "id": "aresta-66",
     "de": "no-53",
     "para": "no-32",
-    "largura": 12,
-    "acessivel": true,
-    "observacao": ""
-  },
-  {
-    "id": "aresta-67",
-    "de": "no-36",
-    "para": "no-54",
     "largura": 12,
     "acessivel": true,
     "observacao": ""
@@ -576,14 +544,6 @@
     "observacao": ""
   },
   {
-    "id": "aresta-98",
-    "de": "no-73",
-    "para": "no-74",
-    "largura": 12,
-    "acessivel": true,
-    "observacao": ""
-  },
-  {
     "id": "aresta-99",
     "de": "no-74",
     "para": "no-75",
@@ -776,14 +736,6 @@
     "observacao": ""
   },
   {
-    "id": "aresta-123",
-    "de": "no-95",
-    "para": "no-22",
-    "largura": 12,
-    "acessivel": true,
-    "observacao": ""
-  },
-  {
     "id": "aresta-124",
     "de": "no-97",
     "para": "no-26",
@@ -931,6 +883,78 @@
     "id": "aresta-142",
     "de": "no-57",
     "para": "no-103",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-143",
+    "de": "no-54",
+    "para": "no-57",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-144",
+    "de": "no-31",
+    "para": "no-102",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-145",
+    "de": "no-95",
+    "para": "no-22",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-146",
+    "de": "no-14",
+    "para": "no-04",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-147",
+    "de": "no-40",
+    "para": "no-104",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-148",
+    "de": "no-104",
+    "para": "no-105",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-149",
+    "de": "no-105",
+    "para": "no-74",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-150",
+    "de": "no-105",
+    "para": "no-73",
+    "largura": 12,
+    "acessivel": true,
+    "observacao": ""
+  },
+  {
+    "id": "aresta-151",
+    "de": "no-104",
+    "para": "no-38",
     "largura": 12,
     "acessivel": true,
     "observacao": ""

@@ -4,8 +4,8 @@
     "nome": "Rampa 01",
     "blocoId": "",
     "posicao": {
-      "x": 750,
-      "y": 263
+      "x": 746,
+      "y": 255
     },
     "largura": 31,
     "altura": 10,
@@ -30,8 +30,8 @@
     "nome": "Rampa 03",
     "blocoId": "",
     "posicao": {
-      "x": 894,
-      "y": 230
+      "x": 898,
+      "y": 222
     },
     "largura": 13,
     "altura": 21,
@@ -43,8 +43,8 @@
     "nome": "Rampa 04",
     "blocoId": "",
     "posicao": {
-      "x": 1375,
-      "y": 362
+      "x": 1389,
+      "y": 360
     },
     "largura": 11,
     "altura": 15,
@@ -56,7 +56,7 @@
     "nome": "Rampa 05",
     "blocoId": "",
     "posicao": {
-      "x": 1410,
+      "x": 1420,
       "y": 731
     },
     "largura": 10,
@@ -69,8 +69,8 @@
     "nome": "Rampa 06",
     "blocoId": "",
     "posicao": {
-      "x": 1263,
-      "y": 589
+      "x": 1280,
+      "y": 597
     },
     "largura": 4,
     "altura": 8,
@@ -82,8 +82,8 @@
     "nome": "Rampa 07",
     "blocoId": "",
     "posicao": {
-      "x": 1213,
-      "y": 597
+      "x": 1227,
+      "y": 599
     },
     "largura": 6,
     "altura": 4,
@@ -95,8 +95,8 @@
     "nome": "Rampa 08",
     "blocoId": "",
     "posicao": {
-      "x": 1258,
-      "y": 597
+      "x": 1272,
+      "y": 604
     },
     "largura": 4,
     "altura": 4,
@@ -108,8 +108,8 @@
     "nome": "Rampa 09",
     "blocoId": "",
     "posicao": {
-      "x": 1072,
-      "y": 428
+      "x": 1087,
+      "y": 423
     },
     "largura": 10,
     "altura": 33,
@@ -160,7 +160,7 @@
     "nome": "Rampa 13",
     "blocoId": "",
     "posicao": {
-      "x": 736,
+      "x": 744,
       "y": 360
     },
     "largura": 34,
@@ -186,8 +186,8 @@
     "nome": "Rampa 15",
     "blocoId": "",
     "posicao": {
-      "x": 980,
-      "y": 603
+      "x": 991,
+      "y": 601
     },
     "largura": 9,
     "altura": 5,
@@ -199,8 +199,8 @@
     "nome": "Rampa 16",
     "blocoId": "",
     "posicao": {
-      "x": 1008,
-      "y": 558
+      "x": 1021,
+      "y": 546
     },
     "largura": 13,
     "altura": 9,

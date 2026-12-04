@@ -4,10 +4,10 @@
     "nome": "Via 01",
     "tipo": "via",
     "posicao": {
-      "x": 1008,
+      "x": 1013,
       "y": 626
     },
-    "largura": 746,
+    "largura": 756,
     "altura": 60,
     "rotacao": 0,
     "observacao": ""
@@ -82,11 +82,11 @@
     "nome": "Via 07",
     "tipo": "via",
     "posicao": {
-      "x": 667,
-      "y": 369
+      "x": 672,
+      "y": 370
     },
-    "largura": 268,
-    "altura": 70,
+    "largura": 269,
+    "altura": 77,
     "rotacao": 90,
     "observacao": ""
   },
