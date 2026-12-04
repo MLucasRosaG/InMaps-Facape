@@ -479,24 +479,81 @@ async function iniciarApp() {
     const filtroDestino = document.querySelector('#destino-filtro-input')
     const listaDestino = document.querySelector('#destino-lista')
 
-    function fecharDropdownDestino() {
+    // O dropdown sai da árvore do painel (que usa backdrop-filter) e vai para
+    // o body. Assim position:fixed usa o viewport real e não o painel como containing block.
+    if (dropdownDestino && dropdownDestino.parentElement !== document.body) {
+      document.body.appendChild(dropdownDestino)
+    }
+
+    function posicionarDropdownDestino() {
+      if (!dropdownDestino || dropdownDestino.hidden || !btnDestino) return
+
+      const visualViewport = window.visualViewport
+      const viewportTop = visualViewport?.offsetTop ?? 0
+      const viewportHeight = visualViewport?.height ?? window.innerHeight
+      const viewportBottom = viewportTop + viewportHeight
+      const margem = 10
+      const espacamento = 8
+      const ancora = btnDestino.getBoundingClientRect()
+      const largura = Math.min(ancora.width, window.innerWidth - margem * 2)
+      const esquerda = Math.max(margem, Math.min(ancora.left, window.innerWidth - largura - margem))
+      const espacoAbaixo = viewportBottom - ancora.bottom - espacamento - margem
+      const espacoAcima = ancora.top - viewportTop - espacamento - margem
+      const ancoraVisivel = ancora.top < viewportBottom && ancora.bottom > viewportTop
+      const abrirAbaixo = ancoraVisivel && espacoAbaixo >= 180
+      const abrirAcima = ancoraVisivel && !abrirAbaixo && espacoAcima >= 180
+      const alturaReal = abrirAbaixo ? espacoAbaixo : abrirAcima ? espacoAcima : viewportHeight - margem * 2
+      const alturaDisponivel = Math.max(80, Math.min(420, alturaReal))
+      const topo = abrirAbaixo
+        ? ancora.bottom + espacamento
+        : abrirAcima
+          ? ancora.top - alturaDisponivel - espacamento
+          : viewportBottom - alturaDisponivel - margem
+
+      dropdownDestino.style.position = 'fixed'
+      dropdownDestino.style.left = `${esquerda}px`
+      dropdownDestino.style.width = `${largura}px`
+      dropdownDestino.style.maxHeight = `${alturaDisponivel}px`
+      dropdownDestino.style.top = `${Math.max(viewportTop + margem, Math.min(topo, viewportBottom - alturaDisponivel - margem))}px`
+    }
+
+    function fecharDropdownDestino({ devolverFoco = false } = {}) {
       if (!dropdownDestino || dropdownDestino.hidden) return
       dropdownDestino.hidden = true
+      document.body.classList.remove('buscando-destino')
       btnDestino?.setAttribute('aria-expanded', 'false')
       wrapperDestino?.classList.remove('aberto')
+      if (filtroDestino && document.activeElement === filtroDestino) filtroDestino.blur()
+      if (devolverFoco) btnDestino?.focus({ preventScroll: true })
     }
 
     function abrirDropdownDestino() {
       if (!dropdownDestino) return
       dropdownDestino.hidden = false
+      document.body.classList.add('buscando-destino')
       btnDestino?.setAttribute('aria-expanded', 'true')
       wrapperDestino?.classList.add('aberto')
       if (filtroDestino) {
         filtroDestino.value = ''
         filtrarOpcoesDestino('')
-        requestAnimationFrame(() => filtroDestino.focus())
+        posicionarDropdownDestino()
+        requestAnimationFrame(() => {
+          filtroDestino.focus({ preventScroll: true })
+          // Recalcula após o teclado começar a alterar o viewport visual.
+          requestAnimationFrame(posicionarDropdownDestino)
+        })
       }
     }
+
+    // O teclado virtual altera VisualViewport (especialmente no iOS). Escutar
+    // ambos os eventos mantém a lista acima do teclado durante abrir/fechar/rotacionar.
+    const atualizarPosicaoDropdown = () => {
+      if (!dropdownDestino?.hidden) posicionarDropdownDestino()
+    }
+    window.addEventListener('resize', atualizarPosicaoDropdown, { passive: true })
+    window.addEventListener('orientationchange', atualizarPosicaoDropdown, { passive: true })
+    window.visualViewport?.addEventListener('resize', atualizarPosicaoDropdown, { passive: true })
+    window.visualViewport?.addEventListener('scroll', atualizarPosicaoDropdown, { passive: true })
 
     function filtrarOpcoesDestino(termo) {
       if (!listaDestino) return
@@ -564,7 +621,7 @@ async function iniciarApp() {
     dropdownAbort = new AbortController()
 
     document.addEventListener('click', (e) => {
-      if (wrapperDestino && !wrapperDestino.contains(e.target)) {
+      if (wrapperDestino && !wrapperDestino.contains(e.target) && !dropdownDestino?.contains(e.target)) {
         fecharDropdownDestino()
       }
     }, { capture: true, signal: dropdownAbort.signal })

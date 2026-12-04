@@ -1647,3 +1647,46 @@ html, body {
   #search-section { left: 8px; right: 8px; }
   #mapa-controles { right: 9px; }
 }
+
+/* Pesquisa de destino adaptada ao teclado virtual (Android/iOS).
+   O elemento é portado para document.body e posicionado via VisualViewport. */
+.destino-dropdown {
+  position: fixed;
+  z-index: 10000;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(420px, calc(100dvh - 20px));
+  overscroll-behavior: contain;
+}
+
+.destino-dropdown[hidden] {
+  display: none;
+}
+
+.destino-busca-box {
+  flex: 0 0 auto;
+}
+
+.destino-lista {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}
+
+@media (max-width: 700px) {
+  .destino-filtro-input {
+    min-height: 44px;
+    height: 44px;
+    font-size: 16px; /* evita zoom automático do Safari ao focar */
+    touch-action: manipulation;
+  }
+
+  body.buscando-destino {
+    overscroll-behavior: none;
+  }
+}
