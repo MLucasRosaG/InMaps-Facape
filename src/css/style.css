@@ -1271,3 +1271,237 @@ html, body {
     flex-direction: column;
   }
 }
+
+
+/* ================================================================
+   EXPERIÊNCIA MOBILE — mapa em tela cheia, controles sobrepostos
+   Inspirada no padrão de navegação de apps de mapas.
+   ================================================================ */
+@media (max-width: 700px) {
+  html, body, #app, #app-layout {
+    width: 100%;
+    height: 100%;
+    min-height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    overscroll-behavior: none;
+  }
+
+  #app-layout {
+    display: block;
+    position: relative;
+    background: #e8edf3;
+  }
+
+  /* O mapa ocupa a tela inteira; nenhum painel reserva espaço para ele. */
+  #mapa-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    z-index: 1;
+  }
+
+  #mapa-container,
+  #mapa-viewport {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Sidebar vira uma camada transparente que posiciona cartões flutuantes. */
+  #sidebar {
+    position: absolute;
+    inset: 0;
+    width: auto;
+    min-width: 0;
+    max-height: none;
+    height: 100%;
+    display: block;
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    z-index: 20;
+    pointer-events: none;
+  }
+
+  #sidebar-header { display: none; }
+
+  /* Busca flutuante no topo, como a barra de pesquisa do Maps. */
+  #search-section {
+    position: absolute;
+    top: max(10px, env(safe-area-inset-top));
+    left: 12px;
+    right: 12px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    z-index: 35;
+    pointer-events: auto;
+  }
+
+  #search-box {
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 2px 10px rgba(20, 35, 55, .20);
+  }
+
+  #campo-busca {
+    height: 54px;
+    padding-left: 48px;
+    padding-right: 16px;
+    border: 0;
+    border-radius: 16px;
+    background: #fff;
+    font-size: 15px;
+    box-shadow: none;
+  }
+
+  #search-box::before {
+    left: 17px;
+    width: 19px;
+    height: 19px;
+    background-size: 19px;
+    mask-size: 19px;
+    -webkit-mask-size: 19px;
+  }
+
+  #resultados-busca {
+    top: calc(100% + 7px);
+    max-height: min(42dvh, 330px);
+    border-radius: 14px;
+    box-shadow: 0 5px 22px rgba(15, 23, 42, .22);
+  }
+
+  /* Cartão inferior sobre o mapa: mostra origem, destino e resultado.
+     O usuário continua vendo o mapa por trás e pode arrastar/usar o mapa. */
+  #painel-info {
+    position: absolute;
+    left: 10px;
+    right: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    max-height: min(43dvh, 390px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 15px 16px calc(14px + env(safe-area-inset-bottom));
+    border: 1px solid rgba(226, 232, 240, .95);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, .97);
+    box-shadow: 0 5px 24px rgba(15, 23, 42, .22);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    z-index: 30;
+    pointer-events: auto;
+    scrollbar-width: thin;
+  }
+
+  #painel-info-conteudo { min-width: 0; }
+
+  .painel-info-placeholder {
+    padding: 8px 4px 5px;
+  }
+
+  .placeholder-icone {
+    width: 42px;
+    height: 42px;
+    margin-bottom: 7px;
+  }
+
+  .painel-info-placeholder h4 {
+    font-size: 14px;
+    margin-bottom: 4px;
+  }
+
+  .painel-info-placeholder p {
+    font-size: 12px;
+    line-height: 1.4;
+  }
+
+  .cartao-ponto-header { margin-bottom: 8px; }
+  .cartao-ponto-header h4 { font-size: 15px; }
+  .cartao-ponto-icone { width: 34px; height: 34px; }
+  .info-tags { margin-bottom: 7px; }
+  .info-descricao { font-size: 12px; line-height: 1.45; }
+
+  .secao-definir-destino {
+    margin-top: 10px;
+    padding-top: 10px;
+  }
+
+  .destino-select-btn {
+    min-height: 46px;
+    font-size: 13px;
+  }
+
+  .destino-dropdown {
+    position: fixed;
+    top: auto;
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-height: 65dvh;
+    z-index: 100;
+    border-radius: 16px;
+    box-shadow: 0 8px 35px rgba(15, 23, 42, .28);
+  }
+
+  .destino-lista { max-height: 48dvh; }
+  .destino-opcao { min-height: 44px; font-size: 14px; }
+
+  #card-resultado-rota { margin-top: 9px; }
+  .rota-resumo-card { padding: 11px 12px; }
+  .rota-metricas { gap: 4px; margin-bottom: 7px; }
+  .rota-dica-acessibilidade { margin-bottom: 7px; }
+
+  /* Camadas e legenda não competem com o mapa no layout compacto. */
+  #painel-filtros,
+  #legenda { display: none; }
+
+  /* Selo removido para liberar o mapa; marca permanece na busca/contexto. */
+  #selo-acessibilidade-mapa { display: none; }
+
+  /* Controles verticais flutuantes à direita, acima do cartão inferior. */
+  #mapa-controles {
+    --_tamanho: 46px;
+    --_raio: 50%;
+    right: 13px;
+    bottom: calc(min(43dvh, 390px) + 24px + env(safe-area-inset-bottom));
+    gap: 9px;
+    z-index: 15;
+  }
+
+  #mapa-controles button {
+    width: 46px;
+    height: 46px;
+    min-width: 46px;
+    min-height: 46px;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, .96);
+    box-shadow: 0 2px 9px rgba(15, 23, 42, .22);
+  }
+
+  #btn-3d {
+    width: 46px;
+    height: 46px;
+    font-size: 12px !important;
+    border-radius: 50%;
+  }
+
+  /* Toques maiores e sem realce azul do navegador. */
+  button, input, .destino-select-btn {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+}
+
+@media (max-width: 380px) {
+  #painel-info {
+    left: 7px;
+    right: 7px;
+    padding: 12px 13px calc(12px + env(safe-area-inset-bottom));
+  }
+  #search-section { left: 8px; right: 8px; }
+  #mapa-controles { right: 9px; }
+}
