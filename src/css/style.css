@@ -1490,6 +1490,8 @@ html, body {
 
   #painel-info.recolhido #painel-info-conteudo {
     display: none;
+    max-height: 0;
+    overflow: hidden;
   }
 
   /* Cartão inferior sobre o mapa: mostra origem, destino e resultado.
@@ -1500,7 +1502,9 @@ html, body {
     right: 10px;
     bottom: max(10px, env(safe-area-inset-bottom));
     max-height: min(43dvh, 390px);
-    overflow-y: auto;
+    /* O contêiner externo não pode recortar a aba semicircular.
+       A rolagem fica somente no conteúdo interno do cartão. */
+    overflow: visible;
     overscroll-behavior: contain;
     padding: 15px 16px calc(14px + env(safe-area-inset-bottom));
     border: 1px solid rgba(226, 232, 240, .95);
@@ -1514,7 +1518,22 @@ html, body {
     scrollbar-width: thin;
   }
 
-  #painel-info-conteudo { min-width: 0; }
+  #painel-info-conteudo {
+    min-width: 0;
+    max-height: calc(min(43dvh, 390px) - 46px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  /* A aba fica fora da área rolável e permanece visível tanto aberto
+     quanto recolhido, permitindo sempre voltar ao mapa. */
+  .painel-info-toggle {
+    top: -25px;
+    z-index: 5;
+    pointer-events: auto;
+  }
 
   .painel-info-placeholder {
     padding: 8px 4px 5px;
